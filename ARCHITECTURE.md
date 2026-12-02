@@ -62,6 +62,6 @@ The mechanisms the cards name, explained step by step.
 
 ### Runtime
 
-- 2026-09-07 [429 cools a key for 30 s; 401, 402 and 403 mark it dead](decisions/2026-09-07-dead-key-on-401-402-403.md) (current) → 2026-09-07 [A 402 marks the key dead for the process](decisions/2026-09-07-dead-key-on-402.md)
+- 2026-09-07 [Key cooldown: 429 cools 30 s; 401, 402, 403 mark dead](decisions/2026-09-07-dead-key-on-401-402-403.md) (current) → 2026-09-07 [A 402 marks the key dead for the process](decisions/2026-09-07-dead-key-on-402.md)
 
 <!-- /timeline -->

@@ -1,5 +1,5 @@
 ---
-title: "Wait up to 120 s for a key with room instead of failing"
+title: "Rate window wait: up to 120 s for a key with room"
 status: current
 date: 2026-09-07
 area: Runtime
