@@ -21,7 +21,7 @@ Each card in `decisions/` is one hard-to-change choice (an ADR). This page is th
 - **AQ-6 Ordering and mutual exclusion** A lock inside the process guards the counters. Processes share nothing [pool](decisions/2026-01-08-in-process-key-pool.md).
 - **AQ-7 Leases and dead-worker recovery** N/A: no workers. A dead key stays out until restart [errors](decisions/2026-09-07-dead-key-on-401-402-403.md).
 - **AQ-8 Dead letters** N/A: a call that finds no live key raises to the caller, with the reason dead or rate-limited [wait](decisions/2026-09-07-wait-for-rate-window.md).
-- **AQ-9 Idempotent retries** A failed call retries on the next key; the request is the caller's, unchanged [adapters](decisions/2026-01-08-wrap-clients-no-monkeypatch.md).
+- **AQ-9 Idempotent retries** A failed call fails over to the next key; the request is the caller's, unchanged [adapters](decisions/2026-01-08-wrap-clients-no-monkeypatch.md).
 
 ## Data
 

@@ -19,7 +19,7 @@ Not recorded.
 
 ## Choice
 
-`acquire_key` polls while every key is in a rate window or cooldown, up to `KEY_WAIT_MAX_SECONDS` (120 s). It returns None only when all keys are dead or the wait ends. The error says dead or rate-limited ([how](../how-it-works/key-selection.md)).
+`acquire_key` blocks (polling) with a timeout while every key is in a rate window or cooldown, up to `KEY_WAIT_MAX_SECONDS` (120 s). It returns None only when all keys are dead or the wait ends. The error says dead or rate-limited ([how](../how-it-works/key-selection.md)).
 
 ## When to switch
 

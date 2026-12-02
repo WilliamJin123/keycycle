@@ -19,7 +19,7 @@ Not recorded.
 
 ## Choice
 
-`publish.sh` builds with `python -m build` and uploads with twine, `--skip-existing`, so a rerun after a partial upload does nothing. Optional extras: `openai`, `agno`, `all`.
+`publish.sh` builds with `python -m build` and uploads with twine, `--skip-existing` makes the publish idempotent: a rerun after a partial upload does nothing. Optional extras: `openai`, `agno`, `all`.
 
 ## When to switch
 
