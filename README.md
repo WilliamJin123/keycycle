@@ -1,6 +1,8 @@
 # keycycle
 
 Thread-safe key rotation and rate limiting manager for LLM API keys.
+
+Frozen since 2026-10-06. Why it is built this way: [ARCHITECTURE.md](ARCHITECTURE.md) and `decisions/`.
 Supports OpenAI-compatible providers and Agno models.
 Persists usage data to SQL (MySQL/TiDB).
 
