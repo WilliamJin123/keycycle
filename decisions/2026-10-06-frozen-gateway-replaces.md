@@ -6,7 +6,7 @@ area: Run
 replaces: []
 replaced_by: []
 covers: [README.md]
-verified: 44ee953
+verified: adfc0a8
 sources: [wren: designs/2026-10-06-llm-gateway.md]
 ---
 ## Problem

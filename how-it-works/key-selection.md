@@ -38,6 +38,6 @@ Sliding-window log: keep each request's timestamp and count the ones inside the 
 
 <!-- used-by: made by record.mjs --write; do not edit -->
 - [Rate limits per key and model from YAML, two strategies, per-key overrides](../decisions/2026-01-19-limits-per-model-or-global.md)
-- [429 cools a key for 30 s; 401, 402 and 403 mark it dead](../decisions/2026-09-07-dead-key-on-401-402-403.md)
-- [Wait up to 120 s for a key with room instead of failing](../decisions/2026-09-07-wait-for-rate-window.md)
+- [Key cooldown: 429 cools 30 s; 401, 402, 403 mark dead](../decisions/2026-09-07-dead-key-on-401-402-403.md)
+- [Rate window wait: up to 120 s for a key with room](../decisions/2026-09-07-wait-for-rate-window.md)
 <!-- /used-by -->
