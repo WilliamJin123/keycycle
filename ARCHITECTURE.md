@@ -57,6 +57,8 @@ The mechanisms the cards name, explained step by step.
 
 <!-- timeline: made by record.mjs --write; do not edit -->
 
+Every choice as problem → card: [TIMELINE.md](TIMELINE.md).
+
 ### Data
 
 - 2026-09-07 [`NUM_<PROVIDER>` caps the key set; keys past it stay parked](decisions/2026-09-07-num-caps-the-fleet.md) (current) → 2026-09-07 [Load every `<PROVIDER>_API_KEY_<n>` that exists; `NUM_` only warns](decisions/2026-09-07-scan-all-key-indexes.md)
