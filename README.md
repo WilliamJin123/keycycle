@@ -2,7 +2,7 @@
 
 Thread-safe key rotation and rate limiting manager for LLM API keys.
 
-Frozen since 2026-10-06. Why it is built this way: [ARCHITECTURE.md](ARCHITECTURE.md) and `decisions/`.
+Frozen since 2026-10-06. Why it is built this way: [ARCHITECTURE.md](ARCHITECTURE.md) and `decisions/`. A new hard-to-change choice gets a card in the same commit (skill `canon:architecture-record`); `git push` names stale cards.
 Supports OpenAI-compatible providers and Agno models.
 Persists usage data to SQL (MySQL/TiDB).
 
