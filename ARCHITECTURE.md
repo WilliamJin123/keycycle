@@ -28,6 +28,7 @@ Each card in `decisions/` is one hard-to-change choice (an ADR). This page is th
 - **AQ-10 Store of record** Memory for rotation; `usage_logs` (TiDB, MySQL or SQLite) for history, reloaded on start [history](decisions/2026-09-08-usage-db-optional.md).
 - **AQ-11 Tenant isolation** N/A: one caller per process. Keys are split by provider [wrapper](decisions/2026-01-22-one-wrapper-many-providers.md).
 - **AQ-12 Format changes** Model YAMLs are generated; edit the sync script, not the YAML [models](decisions/2026-10-01-model-yamls-generated.md).
+- **AQ-20 Partitioning** By provider: keys split per provider [wrapper](decisions/2026-01-22-one-wrapper-many-providers.md). No stored data to split.
 
 ## Outside
 
