@@ -195,6 +195,9 @@ class RotatingCredentialsMixin:
                         time.sleep(delay)
                         continue  # Retry with SAME key
 
+                    # This attempt is over: free its reservation before rotating or raising
+                    self.wrapper.manager.release(key_usage, self.model_id, self._estimated_tokens)
+
                     # Dead key (401/403 revoked/denied, 402 credits exhausted) - key is dead
                     # for this process, rotate to next key
                     if is_dead_key_error(e) and attempt < limit:
@@ -266,6 +269,9 @@ class RotatingCredentialsMixin:
                         )
                         await asyncio.sleep(delay)
                         continue  # Retry with SAME key
+
+                    # This attempt is over: free its reservation before rotating or raising
+                    self.wrapper.manager.release(key_usage, self.model_id, self._estimated_tokens)
 
                     # Dead key (401/403 revoked/denied, 402 credits exhausted) - key is dead
                     # for this process, rotate to next key
@@ -353,6 +359,9 @@ class RotatingCredentialsMixin:
                         time.sleep(delay)
                         continue
 
+                    # This attempt is over: free its reservation before rotating or raising
+                    self.wrapper.manager.release(key_usage, self.model_id, self._estimated_tokens)
+
                     if is_dead_key_error(e) and attempt < limit:
                         self.logger.warning(
                             "Dead key (401/402/403) on key %s (Sync Stream) [%s]. Marking key dead and rotating (%d/%d).",
@@ -432,6 +441,9 @@ class RotatingCredentialsMixin:
                         )
                         await asyncio.sleep(delay)
                         continue
+
+                    # This attempt is over: free its reservation before rotating or raising
+                    self.wrapper.manager.release(key_usage, self.model_id, self._estimated_tokens)
 
                     if is_dead_key_error(e) and attempt < limit:
                         self.logger.warning(

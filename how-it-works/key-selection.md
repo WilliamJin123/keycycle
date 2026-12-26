@@ -21,7 +21,7 @@ Sliding-window log: keep each request's timestamp and count the ones inside the 
 6. **Errors.** In the adapter:
    - temporary 429 (upstream congestion): same key, backoff 1 → 2 → 4 s ±10 % jitter (cap 10 s), 3 tries;
    - hard 429: `trigger_cooldown()`, rotate, 0.5 s pause;
-   - 401, 402 or 403: `mark_dead()`, rotate;
+   - 401, 402 or 403 (or another 4xx that names the key): `mark_dead()`, rotate;
    - other errors: settle with 0 tokens, raise.
    Up to 6 keys per call (`max_retries` 5).
 7. **Wait.** `acquire_key()` retries `get_key()` every 1 s while all live keys are full or cooling. It stops when all keys are dead or after 120 s. The error says which.
@@ -29,7 +29,7 @@ Sliding-window log: keep each request's timestamp and count the ones inside the 
 
 ## Edge cases
 
-- A hard 429 or a dead key rotates without `commit()`, so the reservation stays in `pending_tokens`. Each 429 leaves the estimate (default 1000 tokens) booked for good on that key and model. After enough 429s, the key fails the TPM check until restart. Not fixed: keycycle is frozen.
+- A hard 429 or a dead key calls `release()` before rotating: the reservation is freed and no request is counted.
 - Counters live in one process. Two processes with the same keys each think they have the full limit.
 - A dead key stays dead until restart, even if it is paid up later.
 - A call that ends in a 429 or a dead-key error is not counted in the windows; only the cooldown slows retries on that key.

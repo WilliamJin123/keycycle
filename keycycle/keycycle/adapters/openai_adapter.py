@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 import logging
 import time
 from collections.abc import AsyncGenerator, Generator
@@ -120,6 +121,15 @@ class BaseRotatingClient:
             track_usage=track_usage,
         )
 
+    def _call_kwargs(self, target: Callable, kwargs: dict, added_model: bool) -> dict:
+        """Drop the default model for methods that take none, such as models.list()."""
+        if not added_model:
+            return kwargs
+        params = inspect.signature(target).parameters.values()
+        if any(p.name == "model" or p.kind == p.VAR_KEYWORD for p in params):
+            return kwargs
+        return {k: v for k, v in kwargs.items() if k != "model"}
+
     def _extract_usage(self, response: Any) -> int:
         try:
             if hasattr(response, "usage") and response.usage:
@@ -144,7 +154,8 @@ class RotatingOpenAIClient(BaseRotatingClient):
         # OpenAI client, which rejects unknown keyword arguments.
         track_usage = kwargs.pop("track_usage", None)
         model_id = kwargs.get("model", self.default_model)
-        if "model" not in kwargs:
+        added_model = "model" not in kwargs
+        if added_model:
             kwargs["model"] = model_id
         limits = self.limit_resolver(model_id, None)
 
@@ -173,7 +184,8 @@ class RotatingOpenAIClient(BaseRotatingClient):
                     for p in path:
                         target = getattr(target, p)
 
-                    result = target(*args, **kwargs)
+                    call_kwargs = self._call_kwargs(target, kwargs, added_model)
+                    result = target(*args, **call_kwargs)
 
                     if kwargs.get("stream", False):
                         return self._wrap_stream(result, key_usage, model_id, track_usage)
@@ -211,6 +223,7 @@ class RotatingOpenAIClient(BaseRotatingClient):
                             attempt + 1,
                             self.max_retries + 1,
                         )
+                        self.manager.release(key_usage, model_id, self.estimated_tokens)
                         key_usage.mark_dead()
                         self.manager.force_rotate_index()
                         time.sleep(KEY_ROTATION_DELAY_SECONDS)
@@ -225,6 +238,7 @@ class RotatingOpenAIClient(BaseRotatingClient):
                             attempt + 1,
                             self.max_retries + 1,
                         )
+                        self.manager.release(key_usage, model_id, self.estimated_tokens)
                         key_usage.trigger_cooldown()
                         self.manager.force_rotate_index()
                         time.sleep(KEY_ROTATION_DELAY_SECONDS)
@@ -307,7 +321,8 @@ class RotatingAsyncOpenAIClient(BaseRotatingClient):
         # OpenAI client, which rejects unknown keyword arguments.
         track_usage = kwargs.pop("track_usage", None)
         model_id = kwargs.get("model", self.default_model)
-        if "model" not in kwargs:
+        added_model = "model" not in kwargs
+        if added_model:
             kwargs["model"] = model_id
         limits = self.limit_resolver(model_id, None)
 
@@ -338,7 +353,8 @@ class RotatingAsyncOpenAIClient(BaseRotatingClient):
                     for p in path:
                         target = getattr(target, p)
 
-                    result = await target(*args, **kwargs)
+                    call_kwargs = self._call_kwargs(target, kwargs, added_model)
+                    result = await target(*args, **call_kwargs)
 
                     if kwargs.get("stream", False):
                         return self._wrap_stream(result, key_usage, model_id, track_usage)
@@ -376,6 +392,7 @@ class RotatingAsyncOpenAIClient(BaseRotatingClient):
                             attempt + 1,
                             self.max_retries + 1,
                         )
+                        self.manager.release(key_usage, model_id, self.estimated_tokens)
                         key_usage.mark_dead()
                         self.manager.force_rotate_index()
                         await asyncio.sleep(KEY_ROTATION_DELAY_SECONDS)
@@ -390,6 +407,7 @@ class RotatingAsyncOpenAIClient(BaseRotatingClient):
                             attempt + 1,
                             self.max_retries + 1,
                         )
+                        self.manager.release(key_usage, model_id, self.estimated_tokens)
                         key_usage.trigger_cooldown()
                         self.manager.force_rotate_index()
                         await asyncio.sleep(KEY_ROTATION_DELAY_SECONDS)

@@ -248,6 +248,11 @@ class RotatingKeyManager:
                 return key
             return None
 
+    def release(self, key_obj: KeyUsage, model_id: str, estimated_tokens: int) -> None:
+        """Free a reservation without counting a request (failed or rotated call)."""
+        with self.lock:
+            key_obj.release(model_id, estimated_tokens)
+
     def record_usage(
         self,
         key_obj: KeyUsage,

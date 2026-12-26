@@ -251,6 +251,13 @@ def is_auth_error(e: Exception) -> bool:
 # A key that answers 401/402/403 is unusable for good (revoked, unpaid,
 # or its project denied) — no cooldown will fix it, so rotate off it.
 DEAD_KEY_STATUS_CODES = AUTH_STATUS_CODES | PAYMENT_REQUIRED_STATUS_CODES
+# Other 4xx mean a bad request, unless they name the key (Gemini sends 400 for an expired or wrong one).
+REJECTED_KEY_PHRASES = (
+    "api key expired",
+    "api key not valid",
+    "invalid api key",
+    "invalid_api_key",
+)
 
 
 def is_dead_key_error(e: Exception) -> bool:
@@ -259,15 +266,18 @@ def is_dead_key_error(e: Exception) -> bool:
     (invalid, revoked, or project-denied key — e.g. Gemini's
     "Your project has been denied access") and 402 (credits exhausted).
 
-    A status_code, when present, is authoritative: 429s are never dead keys
-    whatever their message says. Without one, fall back to the string
-    heuristics of is_payment_required_error / is_auth_error.
+    429s are never dead keys, and another 4xx is one only if it names the key.
+    Otherwise fall back to the string heuristics of
+    is_payment_required_error / is_auth_error.
     """
     status = getattr(e, "status_code", None)
     if status in DEAD_KEY_STATUS_CODES:
         return True
     if status == 429:
         return False
+    if isinstance(status, int) and 400 <= status < 500:
+        text = f"{e} {getattr(e, 'body', '')}".lower()
+        return any(phrase in text for phrase in REJECTED_KEY_PHRASES)
     return is_payment_required_error(e) or is_auth_error(e)
 
 
@@ -358,6 +368,11 @@ def load_api_keys(
         expected_count = int(num_keys_raw)
     except ValueError:
         raise ValueError(f"'{num_keys_var}' must be an integer, got: {num_keys_raw}")
+    if expected_count < 1:
+        raise ValueError(
+            f"'{num_keys_var}' must be at least 1, got: {num_keys_raw}. "
+            "Set it to the number of keys to use."
+        )
 
     # NUM_{PROVIDER} is AUTHORITATIVE (0.3.2, reverting 0.3.1's scan-all):
     # the fleet convention is that the first NUM indices (sorted ascending)

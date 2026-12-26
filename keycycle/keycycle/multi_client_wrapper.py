@@ -358,15 +358,20 @@ class MultiClientWrapper:
             TWELVELABS_API_KEY_2=key2
             TWELVELABS_INDEX_ID_2=idx_xyz
         """
-        instance = cls(db_url=db_url, db_env_var=db_env_var, track_usage=track_usage)
-
-        for provider, config in providers.items():
-            keys = cls.load_api_keys(
+        # Keys first: loading them reads the env file, which may hold the database URL.
+        loaded = {
+            provider: cls.load_api_keys(
                 provider,
                 env_file=env_file,
                 extra_params=config.extra_params,
                 api_key_param=config.api_key_param,
             )
+            for provider, config in providers.items()
+        }
+        instance = cls(db_url=db_url, db_env_var=db_env_var, track_usage=track_usage)
+
+        for provider, config in providers.items():
+            keys = loaded[provider]
             instance.register_provider(
                 provider=provider,
                 keys=keys,

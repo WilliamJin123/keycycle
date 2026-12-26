@@ -373,6 +373,7 @@ class SyncGenericRotatingClient(BaseGenericRotatingClient[T]):
                             attempt + 1,
                             self.config.max_retries + 1,
                         )
+                        self.manager.release(key_usage, model_id, self.config.estimated_tokens)
                         key_usage.mark_dead()
                         self.manager.force_rotate_index()
                         time.sleep(KEY_ROTATION_DELAY_SECONDS)
@@ -387,6 +388,7 @@ class SyncGenericRotatingClient(BaseGenericRotatingClient[T]):
                             attempt + 1,
                             self.config.max_retries + 1,
                         )
+                        self.manager.release(key_usage, model_id, self.config.estimated_tokens)
                         key_usage.trigger_cooldown()
                         self.manager.force_rotate_index()
                         time.sleep(KEY_ROTATION_DELAY_SECONDS)
@@ -537,6 +539,7 @@ class AsyncGenericRotatingClient(BaseGenericRotatingClient[T]):
                             attempt + 1,
                             self.config.max_retries + 1,
                         )
+                        self.manager.release(key_usage, model_id, self.config.estimated_tokens)
                         key_usage.mark_dead()
                         self.manager.force_rotate_index()
                         await asyncio.sleep(KEY_ROTATION_DELAY_SECONDS)
@@ -551,6 +554,7 @@ class AsyncGenericRotatingClient(BaseGenericRotatingClient[T]):
                             attempt + 1,
                             self.config.max_retries + 1,
                         )
+                        self.manager.release(key_usage, model_id, self.config.estimated_tokens)
                         key_usage.trigger_cooldown()
                         self.manager.force_rotate_index()
                         await asyncio.sleep(KEY_ROTATION_DELAY_SECONDS)

@@ -160,6 +160,10 @@ class UsageBucket:
         """Lock in estimated tokens"""
         self.pending_tokens += tokens
 
+    def release(self, tokens: int):
+        """Drop a reservation for a call that produced no usage"""
+        self.pending_tokens = max(0, self.pending_tokens - tokens)
+
     def commit(self, actual_tokens: int, reserved_tokens: int, timestamp: float):
         """Remove reservation and add actual usage"""
         self.pending_tokens -= reserved_tokens
@@ -232,6 +236,11 @@ class KeyUsage:
         self.buckets[model_id].reserve(tokens)
         if self.strategy == RateLimitStrategy.GLOBAL:
             self.global_bucket.reserve(tokens)
+
+    def release(self, model_id: str, tokens: int):
+        self.buckets[model_id].release(tokens)
+        if self.strategy == RateLimitStrategy.GLOBAL:
+            self.global_bucket.release(tokens)
 
     def commit(
         self, model_id: str, actual_tokens: int, reserved_tokens: int, timestamp: float = None
